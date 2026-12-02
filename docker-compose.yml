@@ -1,0 +1,74 @@
+# docker-compose.yml — Трекер привычек
+# 4 контейнера: frontend (nginx) -> habits-api (Flask) -> db (PostgreSQL)
+#                              \-> stats-api (Flask) --HTTP--> habits-api
+services:
+  # --- Фронтенд: nginx раздаёт сайт и проксирует /api/ на сервисы ---
+  frontend:
+    build: ./frontend
+    container_name: ht_frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - habits-api
+      - stats-api
+    networks:
+      - ht_net
+    restart: unless-stopped
+
+  # --- Сервис привычек: CRUD + отметки, данные в PostgreSQL ---
+  habits-api:
+    build: ./habits-api
+    container_name: ht_habits_api
+    environment:
+      DB_HOST: db
+      DB_NAME: habits
+      DB_USER: habits
+      DB_PASSWORD: habits_secret
+    expose:
+      - "5000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - ht_net
+    restart: unless-stopped
+
+  # --- Сервис статистики: стрики и проценты, ходит в habits-api по HTTP ---
+  stats-api:
+    build: ./stats-api
+    container_name: ht_stats_api
+    environment:
+      HABITS_API_URL: http://habits-api:5000
+    expose:
+      - "5000"
+    depends_on:
+      - habits-api
+    networks:
+      - ht_net
+    restart: unless-stopped
+
+  # --- База данных: PostgreSQL, данные в volume db_data ---
+  db:
+    image: postgres:16-alpine
+    container_name: ht_db
+    environment:
+      POSTGRES_DB: habits
+      POSTGRES_USER: habits
+      POSTGRES_PASSWORD: habits_secret
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U habits -d habits"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - ht_net
+    restart: unless-stopped
+
+networks:
+  ht_net:
+    driver: bridge
+
+volumes:
+  db_data:
