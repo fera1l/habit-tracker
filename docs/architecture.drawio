@@ -1,0 +1,92 @@
+<mxfile host="app.diagrams.net" agent="habit-tracker" version="24.7.8">
+  <diagram name="C4-1 Context" id="c4context">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="600" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="user" value="Пользователь&#10;&#10;студент, формирует привычки" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;verticalAlign=top;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="80" y="200" width="200" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="system" value="Система «Трекер привычек»&#10;&#10;учёт привычек, отметки выполнения,&#10;стрики и статистика дисциплины" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=14;verticalAlign=top;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="480" y="180" width="280" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="добавляет привычки, отмечает&#10;выполнение, смотрит статистику (HTTP)" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=12;" edge="1" parent="1" source="user" target="system">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="C4-2 Container" id="c4container">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="cuser" value="Пользователь" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="60" y="60" width="160" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="cfront" value="frontend&#10;[контейнер: nginx]&#10;&#10;статика сайта, reverse proxy /api/" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;verticalAlign=top;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="60" y="220" width="220" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="chabits" value="habits-api&#10;[контейнер: Flask]&#10;&#10;CRUD привычек и отметок,&#10;хранение в PostgreSQL" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=13;verticalAlign=top;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="420" y="200" width="220" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="cstats" value="stats-api&#10;[контейнер: Flask]&#10;&#10;стрики и аналитика,&#10;данные берёт из habits-api" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=13;verticalAlign=top;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="420" y="400" width="220" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="cdb" value="db&#10;[контейнер: PostgreSQL 16]&#10;&#10;таблицы habits и marks,&#10;volume db_data" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;verticalAlign=top;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="420" y="40" width="220" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="ce1" value="HTTP (браузер)" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;" edge="1" parent="1" source="cuser" target="cfront">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ce2" value="/api/habits* (HTTP)" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;" edge="1" parent="1" source="cfront" target="chabits">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ce3" value="/api/stats* (HTTP)" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;" edge="1" parent="1" source="cfront" target="cstats">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ce4" value="SQL (TCP 5432)" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;" edge="1" parent="1" source="chabits" target="cdb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ce5" value="GET /api/habits,&#10;GET /api/habits/{id}/marks (HTTP)" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;" edge="1" parent="1" source="cstats" target="chabits">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="C4-3 Component" id="c4component">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="kfront" value="frontend (nginx)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="60" y="60" width="160" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="kroutes" value="HTTP-маршруты&#10;[компонент: Flask routes]&#10;&#10;/api/habits, /api/habits/{id}/check,&#10;/api/habits/{id}/marks, /api/health" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=13;verticalAlign=top;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="380" y="40" width="260" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="klogic" value="Бизнес-логика&#10;[компонент]&#10;&#10;валидация, расчёт current_streak,&#10;агрегация done_today" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=13;verticalAlign=top;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="380" y="220" width="260" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="krepo" value="Слой данных&#10;[компонент: psycopg2]&#10;&#10;SQL-запросы, миграция схемы&#10;(CREATE TABLE IF NOT EXISTS)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=13;verticalAlign=top;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="380" y="400" width="260" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="kdb" value="db (PostgreSQL)&#10;таблицы habits, marks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="60" y="430" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="ke1" value="HTTP" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;" edge="1" parent="1" source="kfront" target="kroutes">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ke2" value="вызовы функций" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;" edge="1" parent="1" source="kroutes" target="klogic">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ke3" value="SQL" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;" edge="1" parent="1" source="klogic" target="krepo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ke4" value="TCP 5432" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;" edge="1" parent="1" source="krepo" target="kdb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
